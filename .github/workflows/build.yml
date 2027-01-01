@@ -16,4 +16,12 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
       - run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}

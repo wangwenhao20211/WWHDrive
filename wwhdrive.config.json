@@ -1,0 +1,13 @@
+{
+  "$schema": "./schemas/config.schema.json",
+  "site": {
+    "title": "WWHDrive",
+    "description": "轻量、静态、可配置的文件浏览器",
+    "owner": "WWH"
+  },
+  "proxy": {
+    "enabled": true,
+    "routePrefix": "/down"
+  },
+  "sources": []
+}
