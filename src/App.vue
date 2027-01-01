@@ -404,7 +404,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
               <span class="modified-cell">{{ entry.file ? formatDate(entry.file.modified) : '—' }}</span>
               <span class="size-cell">{{ entry.file ? formatSize(entry.file.size) : (entry.count || 0) + ' 项' }}</span>
               <span class="row-actions">
-                <button v-else-if="entry.file" title="加星标" @click.stop="toggleStar(entry.file)"><Star :size="16" :fill="starred.has(entry.file.id) ? '#fbbc04' : 'none'" :stroke="starred.has(entry.file.id) ? '#fbbc04' : 'currentColor'" /></button>
+                <button v-if="entry.file" title="加星标" @click.stop="toggleStar(entry.file)"><Star :size="16" :fill="starred.has(entry.file.id) ? '#fbbc04' : 'none'" :stroke="starred.has(entry.file.id) ? '#fbbc04' : 'currentColor'" /></button>
                 <button v-if="entry.file" title="下载" @click.stop="downloadFile(entry.file)"><Download :size="16" /></button>
                 <button v-if="entry.file" title="预览" @click.stop="openFile(entry.file)"><MoreVertical :size="17" /></button>
               </span>
