@@ -11,7 +11,7 @@ import { loadIndex, emptyIndex } from './data'
 import type { DriveFile, FileKind, SourceInfo } from './types'
 
 type Entry = { id: string; name: string; kind: FileKind; path: string; sourceId: string; sourceName: string; file?: DriveFile; count?: number }
-type NavId = 'home' | 'all' | 'recent' | 'starred'
+type NavId = 'home' | 'all' | 'categories' | 'recent' | 'starred'
 
 const configExample = "{\n  \"sources\": [\n    {\n      \"id\": \"my-release\",\n      \"name\": \"我的 GitHub 发布\",\n      \"type\": \"github-release\",\n      \"repo\": \"owner/repository\",\n      \"proxy\": true\n    },\n    {\n      \"id\": \"my-dataset\",\n      \"name\": \"模型数据集\",\n      \"type\": \"huggingface-dataset\",\n      \"repo\": \"namespace/dataset\",\n      \"revision\": \"main\",\n      \"proxy\": false\n    }\n  ]\n}"
 const index = ref({ ...emptyIndex })
@@ -79,7 +79,8 @@ watch(theme, value => {
 const navItems = [
   { id: 'home' as NavId, label: '首页', icon: House },
   { id: 'all' as NavId, label: '全部资源', icon: HardDrive },
-  { id: 'recent' as NavId, label: '最近更新', icon: Clock3 },
+  { id: 'categories' as NavId, label: '分类', icon: FolderOpen },
+  { id: 'recent' as NavId, label: '最近访问', icon: Clock3 },
   { id: 'starred' as NavId, label: '已加星标', icon: Star },
 ]
 const sources = computed(() => index.value.sources)
@@ -111,7 +112,7 @@ function makeEntries(): Entry[] {
       .filter(file => typeFilter.value === 'all' || file.kind === typeFilter.value)
       .map(file => ({ id: file.id, name: file.name, kind: file.kind, path: file.path, sourceId: file.sourceId, sourceName: file.sourceName, file }))
   }
-  if (activeNav.value === 'recent' || activeNav.value === 'starred') {
+  if (activeNav.value === 'categories' || activeNav.value === 'recent' || activeNav.value === 'starred') {
     return files.filter(file => typeFilter.value === 'all' || file.kind === typeFilter.value)
       .map(file => ({ id: file.id, name: file.name, kind: file.kind, path: file.path, sourceId: file.sourceId, sourceName: file.sourceName, file }))
   }
@@ -181,6 +182,7 @@ function selectNav(id: NavId) {
   currentFolder.value = ''
   selected.value = ''
   query.value = ''
+  if (id === 'categories') showFilters.value = true
   showMobileMenu.value = false
 }
 function selectSource(source: SourceInfo) {
