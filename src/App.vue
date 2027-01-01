@@ -37,7 +37,6 @@ const textLoading = ref(false)
 const textError = ref('')
 const theme = ref<'light' | 'dark'>('light')
 const starred = ref(new Set<string>())
-const trashed = ref(new Set<string>())
 const recent = ref<string[]>([])
 const toastTimer = ref<number | undefined>()
 
@@ -307,7 +306,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
             <component :is="item.icon" :size="19" />
             <span>{{ item.label }}</span>
             <span v-if="item.id === 'starred' && starred.size" class="nav-count">{{ starred.size }}</span>
-            <span v-if="item.id === 'trash' && trashed.size" class="nav-count">{{ trashed.size }}</span>
           </button>
         </nav>
         <div class="sidebar-divider"></div>
@@ -423,7 +421,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
       </main>
     </div>
 
-    <div v-if="selectedFile && activeNav !== 'trash'" class="selection-bar">
+    <div v-if="selectedFile" class="selection-bar">
       <span>{{ selectedFile.name }}</span><button @click="openFile(selectedFile)">打开</button><button @click="downloadFile(selectedFile)">下载</button><button @click="selected = ''"><X :size="16" /></button>
     </div>
 
