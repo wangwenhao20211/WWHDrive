@@ -4,7 +4,7 @@ import {
   Search, Menu, Plus, HardDrive, House, Clock3, Star, Trash2, Cloud,
   ChevronDown, Grid2X2, List, SlidersHorizontal, ArrowUpDown, MoreVertical,
   Folder, FileText, FileImage, FileVideo, FileAudio, FileArchive, Code2,
-  Download, Share2, Info, X, ArrowLeft, Check, LayoutGrid, Settings2
+  Download, X, Check, Settings2
 } from 'lucide-vue-next'
 import { files as allFiles, type DriveFile, type FileKind } from './data'
 
