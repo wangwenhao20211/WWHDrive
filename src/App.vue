@@ -13,6 +13,7 @@ import type { DriveFile, FileKind, SourceInfo } from './types'
 type Entry = { id: string; name: string; kind: FileKind; path: string; sourceId: string; sourceName: string; file?: DriveFile; count?: number }
 type NavId = 'home' | 'all' | 'recent' | 'starred' | 'trash'
 
+const configExample = "{\n  \"sources\": [\n    {\n      \"id\": \"my-release\",\n      \"name\": \"我的 GitHub 发布\",\n      \"type\": \"github-release\",\n      \"repo\": \"owner/repository\",\n      \"proxy\": true\n    },\n    {\n      \"id\": \"my-dataset\",\n      \"name\": \"模型数据集\",\n      \"type\": \"huggingface-dataset\",\n      \"repo\": \"namespace/dataset\",\n      \"revision\": \"main\",\n      \"proxy\": false\n    }\n  ]\n}"
 const index = ref({ ...emptyIndex })
 const loading = ref(true)
 const loadError = ref('')
@@ -120,8 +121,7 @@ function makeEntries(): Entry[] {
   }
   const entries = new Map<string, Entry>()
   for (const file of files) {
-    const parts = file.path.split('/').filter(Boolean)
-    const parent = currentFolder.value
+      const parent = currentFolder.value
     const prefix = parent ? parent + '/' : ''
     if (parent && !file.path.startsWith(prefix)) continue
     const remainder = parent ? file.path.slice(prefix.length) : file.path
@@ -322,7 +322,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
     <div v-if="showMobileMenu" class="mobile-scrim" @click="showMobileMenu = false"></div>
     <div class="workspace">
       <aside class="sidebar" :class="{ 'sidebar-open': showMobileMenu }">
-        <button class="new-button" @click="openConfig"><PlusIcon /> 配置来源</button>
+        <button class="new-button" @click="openConfig"><Plus :size="21" /> 配置来源</button>
         <nav class="nav-list">
           <button v-for="item in navItems" :key="item.id" class="nav-item" :class="{ active: activeNav === item.id && !selectedSource }" @click="selectNav(item.id)">
             <component :is="item.icon" :size="19" />
@@ -510,29 +510,3 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
   </div>
 </template>
 
-<script lang="ts">
-const configExample = `{
-  "sources": [
-    {
-      "id": "my-release",
-      "name": "我的 GitHub 发布",
-      "type": "github-release",
-      "repo": "owner/repository",
-      "proxy": true
-    },
-    {
-      "id": "my-dataset",
-      "name": "模型数据集",
-      "type": "huggingface-dataset",
-      "repo": "namespace/dataset",
-      "revision": "main",
-      "proxy": false
-    }
-  ]
-}`
-const PlusIcon = {
-  props: {},
-  template: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
-}
-export default { components: { PlusIcon }, setup() { return { configExample } } }
-</script>
