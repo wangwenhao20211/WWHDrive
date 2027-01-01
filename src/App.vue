@@ -5,7 +5,7 @@ import {
   Grid2X2, List, ArrowUpDown, ChevronDown, ChevronRight, Download, MoreVertical,
   Folder, FileText, FileImage, FileVideo, FileAudio, FileArchive, FileCode2,
   X, Check, SlidersHorizontal, RotateCcw, ExternalLink, RefreshCw, AlertCircle,
-  File, Moon, Sun, CircleHelp, FolderOpen, ArrowLeft, Filter, Copy, Info
+  File, Moon, Sun, FolderOpen, ArrowLeft, Filter, Copy, Info, Plus
 } from 'lucide-vue-next'
 import { loadIndex, emptyIndex } from './data'
 import type { DriveFile, FileKind, SourceInfo } from './types'
