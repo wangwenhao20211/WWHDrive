@@ -83,7 +83,7 @@ for (const raw of config.sources || []) {
   const start = files.length
   try {
     if (source.type === 'github-release') {
-      if (!source.repo || !/^[w.-]+/[w.-]+$/.test(source.repo)) throw new Error('repo must be owner/name')
+      if (!source.repo || !/^[\\w.-]+\\/[\\w.-]+$/.test(source.repo)) throw new Error('repo must be owner/name')
       const headers = process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}
       const { data } = await requestJson(`https://api.github.com/repos/${source.repo}/releases?per_page=100`, { Accept: 'application/vnd.github+json', ...headers })
       for (const release of data) {
@@ -95,7 +95,7 @@ for (const raw of config.sources || []) {
         })
       }
     } else if (source.type === 'github-repo') {
-      if (!source.repo || !/^[w.-]+/[w.-]+$/.test(source.repo)) throw new Error('repo must be owner/name')
+      if (!source.repo || !/^[\\w.-]+\\/[\\w.-]+$/.test(source.repo)) throw new Error('repo must be owner/name')
       const branch = source.branch || 'main'
       const headers = process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}
       const { data } = await requestJson(`https://api.github.com/repos/${source.repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`, { Accept: 'application/vnd.github+json', ...headers })
@@ -110,7 +110,7 @@ for (const raw of config.sources || []) {
         })
       }
     } else if (source.type === 'gitee-release') {
-      if (!source.repo || !/^[w.-]+/[w.-]+$/.test(source.repo)) throw new Error('repo must be owner/name')
+      if (!source.repo || !/^[\\w.-]+\\/[\\w.-]+$/.test(source.repo)) throw new Error('repo must be owner/name')
       const url = new URL(`https://gitee.com/api/v5/repos/${source.repo}/releases`)
       url.searchParams.set('per_page', '100')
       if (process.env.GITEE_TOKEN) url.searchParams.set('access_token', process.env.GITEE_TOKEN)
