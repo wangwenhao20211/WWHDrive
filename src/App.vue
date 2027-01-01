@@ -90,7 +90,11 @@ const sources = computed(() => index.value.sources)
 const activeSource = computed(() => sources.value.find(source => source.id === selectedSource.value))
 const allFiles = computed(() => index.value.files.filter(file => !trashed.value.has(file.id)))
 const selectedFile = computed(() => index.value.files.find(file => file.id === selected.value) || null)
-const previewUrl = computed(() => preview.value?.proxyUrl || preview.value?.url || '')
+function fileUrl(file: DriveFile) {
+  const onGitHubPages = window.location.hostname.endsWith('github.io')
+  return onGitHubPages ? file.url : (file.proxyUrl || file.url)
+}
+const previewUrl = computed(() => preview.value ? fileUrl(preview.value) : '')
 const pageTitle = computed(() => {
   if (query.value.trim()) return '搜索结果'
   if (currentFolder.value) return currentFolder.value.split('/').pop() || '文件夹'
@@ -219,7 +223,7 @@ function openFile(file: DriveFile) {
   }
   if (file.kind === 'text') {
     textLoading.value = true
-    fetch(file.proxyUrl || file.url).then(response => {
+    fetch(fileUrl(file)).then(response => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       return response.text()
     }).then(text => { textContent.value = text.slice(0, 200000) })
@@ -252,7 +256,7 @@ function permanentlyRemove(file: DriveFile) {
   notify('已从本地回收站移除')
 }
 function downloadFile(file: DriveFile) {
-  const url = file.proxyUrl || file.url
+  const url = fileUrl(file)
   if (!url) { notify('此文件没有可用的下载地址'); return }
   const link = document.createElement('a')
   link.href = url
