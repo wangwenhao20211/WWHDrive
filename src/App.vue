@@ -88,7 +88,6 @@ const navItems = [
 ]
 const sources = computed(() => index.value.sources)
 const activeSource = computed(() => sources.value.find(source => source.id === selectedSource.value))
-const allFiles = computed(() => index.value.files.filter(file => !trashed.value.has(file.id)))
 const selectedFile = computed(() => index.value.files.find(file => file.id === selected.value) || null)
 function fileUrl(file: DriveFile) {
   const onGitHubPages = window.location.hostname.endsWith('github.io')

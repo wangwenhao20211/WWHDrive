@@ -11,7 +11,7 @@ const emptyIndex: DriveIndex = {
 }
 
 export async function loadIndex(): Promise<DriveIndex> {
-  const url = new URL('data/index.json', import.meta.env.BASE_URL).toString()
+  const url = new URL('data/index.json', document.baseURI).toString()
   const response = await fetch(url, { cache: 'no-store' })
   if (!response.ok) throw new Error(`文件索引加载失败（HTTP ${response.status}）`)
   const data = await response.json() as DriveIndex
