@@ -1,5 +1,7 @@
 # WWHDrive
 
+**WWHDrive is a public download library, not a personal cloud drive.** Visitors can browse, preview and download publicly listed files without accounts. Only the site operator edits the source configuration.
+
 WWHDrive is a configuration-driven static file browser built with Vue 3, TypeScript and Vite. It is an independent implementation, not a modification of the old FList repository.
 
 ## Features
@@ -8,7 +10,7 @@ WWHDrive is a configuration-driven static file browser built with Vue 3, TypeScr
 - Sources: GitHub Releases, GitHub repository trees, Gitee Releases, Hugging Face Datasets and manually supplied HTTPS URLs.
 - Build-time metadata indexing. The deployed browser loads one static JSON index and does not call provider APIs.
 - Previews for images, video, audio, PDF, text and source files.
-- Browser-local stars, recent items, theme and recycle bin. These actions do not modify or delete upstream files.
+- Browser-local stars, recent items and theme. These actions do not modify or delete upstream files.
 - Optional Cloudflare Pages download proxy generated from explicitly registered URLs. Supports GET, HEAD, Range and conditional request headers. It is not an open proxy.
 
 ## Quick start
@@ -154,7 +156,7 @@ Only URLs listed in the generated build-time mapping can be proxied. The worker 
 
 ## Browser-local behavior
 
-Stars, recent history, theme and recycle bin are stored in localStorage. The recycle bin only hides entries in this browser; it never deletes upstream files.
+Stars, recent history and theme are stored in localStorage. They only affect the current visitor's browser and never modify upstream files.
 
 ## License
 

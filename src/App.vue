@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
-  Search, Menu, Cloud, House, HardDrive, Clock3, Star, Trash2, Settings2,
+  Search, Menu, Cloud, House, HardDrive, Clock3, Star, Settings2,
   Grid2X2, List, ArrowUpDown, ChevronDown, ChevronRight, Download, MoreVertical,
   Folder, FileText, FileImage, FileVideo, FileAudio, FileArchive, FileCode2,
-  X, Check, SlidersHorizontal, RotateCcw, ExternalLink, RefreshCw, AlertCircle,
+  X, Check, SlidersHorizontal, ExternalLink, RefreshCw, AlertCircle,
   File, Moon, Sun, FolderOpen, ArrowLeft, Filter, Copy, Info, Plus
 } from 'lucide-vue-next'
 import { loadIndex, emptyIndex } from './data'
 import type { DriveFile, FileKind, SourceInfo } from './types'
 
 type Entry = { id: string; name: string; kind: FileKind; path: string; sourceId: string; sourceName: string; file?: DriveFile; count?: number }
-type NavId = 'home' | 'all' | 'recent' | 'starred' | 'trash'
+type NavId = 'home' | 'all' | 'recent' | 'starred'
 
 const configExample = "{\n  \"sources\": [\n    {\n      \"id\": \"my-release\",\n      \"name\": \"我的 GitHub 发布\",\n      \"type\": \"github-release\",\n      \"repo\": \"owner/repository\",\n      \"proxy\": true\n    },\n    {\n      \"id\": \"my-dataset\",\n      \"name\": \"模型数据集\",\n      \"type\": \"huggingface-dataset\",\n      \"repo\": \"namespace/dataset\",\n      \"revision\": \"main\",\n      \"proxy\": false\n    }\n  ]\n}"
 const index = ref({ ...emptyIndex })
@@ -65,7 +65,6 @@ async function refreshIndex() {
 }
 onMounted(() => {
   starred.value = readSet('wwhdrive-starred')
-  trashed.value = readSet('wwhdrive-trash')
   try {
     recent.value = JSON.parse(localStorage.getItem('wwhdrive-recent') || '[]')
     const savedTheme = localStorage.getItem('wwhdrive-theme')
@@ -75,16 +74,14 @@ onMounted(() => {
 })
 onBeforeUnmount(() => { if (toastTimer.value) window.clearTimeout(toastTimer.value) })
 watch(starred, value => saveSet('wwhdrive-starred', value), { deep: true })
-watch(trashed, value => saveSet('wwhdrive-trash', value), { deep: true })
 watch(theme, value => {
   try { localStorage.setItem('wwhdrive-theme', value) } catch { /* ignore */ }
 })
 const navItems = [
   { id: 'home' as NavId, label: '首页', icon: House },
-  { id: 'all' as NavId, label: '全部文件', icon: HardDrive },
-  { id: 'recent' as NavId, label: '最近访问', icon: Clock3 },
+  { id: 'all' as NavId, label: '全部资源', icon: HardDrive },
+  { id: 'recent' as NavId, label: '最近更新', icon: Clock3 },
   { id: 'starred' as NavId, label: '已加星标', icon: Star },
-  { id: 'trash' as NavId, label: '回收站', icon: Trash2 }
 ]
 const sources = computed(() => index.value.sources)
 const activeSource = computed(() => sources.value.find(source => source.id === selectedSource.value))
@@ -104,10 +101,7 @@ const sourceFiles = computed(() => {
   let list = index.value.files
   if (selectedSource.value) list = list.filter(file => file.sourceId === selectedSource.value)
   if (activeNav.value === 'starred') list = list.filter(file => starred.value.has(file.id))
-  if (activeNav.value === 'trash') list = index.value.files.filter(file => trashed.value.has(file.id))
   if (activeNav.value === 'recent') list = list.filter(file => recent.value.includes(file.id))
-  if (activeNav.value === 'home' && !selectedSource.value) list = list.filter(file => !trashed.value.has(file.id))
-  if (activeNav.value !== 'trash') list = list.filter(file => !trashed.value.has(file.id))
   return list
 })
 function makeEntries(): Entry[] {
@@ -118,7 +112,7 @@ function makeEntries(): Entry[] {
       .filter(file => typeFilter.value === 'all' || file.kind === typeFilter.value)
       .map(file => ({ id: file.id, name: file.name, kind: file.kind, path: file.path, sourceId: file.sourceId, sourceName: file.sourceName, file }))
   }
-  if (activeNav.value === 'trash' || activeNav.value === 'recent' || activeNav.value === 'starred') {
+  if (activeNav.value === 'recent' || activeNav.value === 'starred') {
     return files.filter(file => typeFilter.value === 'all' || file.kind === typeFilter.value)
       .map(file => ({ id: file.id, name: file.name, kind: file.kind, path: file.path, sourceId: file.sourceId, sourceName: file.sourceName, file }))
   }
@@ -236,24 +230,6 @@ function toggleStar(file: DriveFile) {
   else { next.add(file.id); notify('已添加到星标') }
   starred.value = next
 }
-function moveToTrash(file: DriveFile) {
-  trashed.value = new Set([...trashed.value, file.id])
-  if (preview.value?.id === file.id) preview.value = null
-  selected.value = ''
-  notify('已移至回收站（仅影响当前浏览器）')
-}
-function restoreFile(file: DriveFile) {
-  const next = new Set(trashed.value)
-  next.delete(file.id)
-  trashed.value = next
-  notify('文件已恢复')
-}
-function permanentlyRemove(file: DriveFile) {
-  const next = new Set(trashed.value)
-  next.delete(file.id)
-  trashed.value = next
-  notify('已从本地回收站移除')
-}
 function downloadFile(file: DriveFile) {
   const url = fileUrl(file)
   if (!url) { notify('此文件没有可用的下载地址'); return }
@@ -318,14 +294,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
       <div class="top-actions">
         <button class="icon-button" :title="theme === 'light' ? '切换深色模式' : '切换浅色模式'" @click="toggleTheme"><Moon v-if="theme === 'light'" :size="19" /><Sun v-else :size="19" /></button>
         <button class="icon-button" title="设置" @click="openConfig"><Settings2 :size="20" /></button>
-        <div class="avatar" title="静态站点">W</div>
+        <div class="avatar" title="公开资源库">W</div>
       </div>
     </header>
 
     <div v-if="showMobileMenu" class="mobile-scrim" @click="showMobileMenu = false"></div>
     <div class="workspace">
       <aside class="sidebar" :class="{ 'sidebar-open': showMobileMenu }">
-        <button class="new-button" @click="openConfig"><Plus :size="21" /> 配置来源</button>
+        <button class="new-button" @click="openConfig"><Plus :size="21" /> 资源说明</button>
         <nav class="nav-list">
           <button v-for="item in navItems" :key="item.id" class="nav-item" :class="{ active: activeNav === item.id && !selectedSource }" @click="selectNav(item.id)">
             <component :is="item.icon" :size="19" />
@@ -349,7 +325,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
           <div class="storage-heading"><Cloud :size="18" /><span>文件索引</span></div>
           <div class="storage-track"><span :style="{ width: index.totals.files ? '100%' : '0%' }"></span></div>
           <p>{{ sourceStatusText }}</p>
-          <small>构建时生成 · 浏览器本地偏好</small>
+          <small>构建时生成 · 浏览器浏览偏好</small>
         </div>
         <div class="sidebar-bottom"><span class="status-dot"></span> 静态模式运行中</div>
       </aside>
@@ -357,9 +333,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
       <main class="main-content">
         <div class="welcome-row">
           <div>
-            <p class="eyebrow">YOUR FILE SPACE</p>
+            <p class="eyebrow">PUBLIC DOWNLOAD LIBRARY</p>
             <h1>{{ pageTitle }}</h1>
-            <p class="subtitle">{{ activeSource ? sourceLabel(activeSource.type) + (activeSource.repo ? ' · ' + activeSource.repo : '') : '文件井然有序，灵感随时可达。' }}</p>
+            <p class="subtitle">{{ activeSource ? sourceLabel(activeSource.type) + (activeSource.repo ? ' · ' + activeSource.repo : '') : '公开资源目录 · 浏览、预览并下载文件。' }}</p>
           </div>
           <div class="welcome-actions">
             <button class="view-toggle" @click="view = view === 'list' ? 'grid' : 'list'" :title="view === 'list' ? '切换网格视图' : '切换列表视图'">
@@ -398,7 +374,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
 
         <section class="file-section">
           <div class="section-heading file-heading">
-            <div><h2>{{ query ? '搜索结果' : activeNav === 'trash' ? '回收站' : '文件' }}</h2><span>{{ entries.length }} 个项目</span></div>
+            <div><h2>{{ query ? '搜索结果' : '资源文件' }}</h2><span>{{ entries.length }} 个项目</span></div>
             <div class="file-tools">
               <div class="sort-control">
                 <button class="tool-button" @click="showSort = !showSort"><ArrowUpDown :size="16" /> 排序 <ChevronDown :size="15" /></button>
@@ -428,21 +404,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
               <span class="modified-cell">{{ entry.file ? formatDate(entry.file.modified) : '—' }}</span>
               <span class="size-cell">{{ entry.file ? formatSize(entry.file.size) : (entry.count || 0) + ' 项' }}</span>
               <span class="row-actions">
-                <button v-if="entry.file && activeNav === 'trash'" title="恢复" @click.stop="restoreFile(entry.file)"><RotateCcw :size="16" /></button>
                 <button v-else-if="entry.file" title="加星标" @click.stop="toggleStar(entry.file)"><Star :size="16" :fill="starred.has(entry.file.id) ? '#fbbc04' : 'none'" :stroke="starred.has(entry.file.id) ? '#fbbc04' : 'currentColor'" /></button>
-                <button v-if="entry.file && activeNav !== 'trash'" title="下载" @click.stop="downloadFile(entry.file)"><Download :size="16" /></button>
-                <button v-if="entry.file && activeNav !== 'trash'" title="移至回收站" @click.stop="moveToTrash(entry.file)"><Trash2 :size="16" /></button>
-                <button v-if="entry.file && activeNav === 'trash'" title="永久移除" @click.stop="permanentlyRemove(entry.file)"><X :size="16" /></button>
-                <button v-if="entry.file && activeNav !== 'trash'" title="预览" @click.stop="openFile(entry.file)"><MoreVertical :size="17" /></button>
+                <button v-if="entry.file" title="下载" @click.stop="downloadFile(entry.file)"><Download :size="16" /></button>
+                <button v-if="entry.file" title="预览" @click.stop="openFile(entry.file)"><MoreVertical :size="17" /></button>
               </span>
             </button>
           </div>
           <div v-else class="empty-state">
             <div class="empty-icon"><FolderOpen :size="32" /></div>
-            <strong>{{ activeNav === 'trash' ? '回收站是空的' : query ? '没有找到文件' : '这里还没有文件' }}</strong>
-            <span>{{ activeNav === 'trash' ? '移入回收站的项目会显示在这里。' : query ? '试试其他关键词，或者清除筛选条件。' : '先在配置文件中添加一个文件来源，就能在这里浏览文件。' }}</span>
-            <button v-if="!query && activeNav !== 'trash'" class="secondary-button" @click="openConfig"><Settings2 :size="16" /> 查看配置方法</button>
-            <button v-if="query || typeFilter !== 'all'" class="secondary-button" @click="clearFilters"><X :size="16" /> 清除筛选</button>
+            <strong>{{ query ? '没有找到资源' : '暂无公开资源' }}</strong>
+            <span>{{ query ? '试试其他关键词，或者清除筛选条件。' : '资源目录暂时为空，请稍后再来。' }}</span>
+              <button v-if="query || typeFilter !== 'all'" class="secondary-button" @click="clearFilters"><X :size="16" /> 清除筛选</button>
           </div>
         </section>
 
@@ -483,7 +455,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
 
     <div v-if="showSettings" class="dialog-backdrop" @click.self="showSettings = false">
       <section class="settings-dialog">
-        <header><div><Settings2 :size="21" /><strong>WWHDrive 设置与配置</strong></div><button class="icon-button" @click="showSettings = false"><X :size="20" /></button></header>
+        <header><div><Settings2 :size="21" /><strong>WWHDrive 资源库说明</strong></div><button class="icon-button" @click="showSettings = false"><X :size="20" /></button></header>
         <div class="settings-body">
           <div class="settings-intro"><div class="settings-logo"><Cloud :size="25" /></div><div><strong>由配置文件驱动</strong><p>WWHDrive 是静态文件浏览器。文件列表在构建时生成，浏览器不需要连接 GitHub 等 API。</p></div></div>
           <h3>添加文件来源</h3>
@@ -503,7 +475,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
           <h3>预览与下载</h3>
           <p>支持图片、视频、音频、PDF、文本和代码预览。下载默认直连来源；可对来源启用 Pages 下载代理，以支持 Range 分段请求并减少浏览器跨域限制。</p>
           <h3>本地偏好</h3>
-          <p>星标、最近访问、回收站和主题保存在当前浏览器，不会修改远程仓库或删除源文件。</p>
+          <p>星标、最近访问记录和主题保存在当前浏览器，不会修改远程文件。</p>
           <div class="settings-footer"><span><Info :size="15" /> 当前索引生成于 {{ index.generatedAt ? new Date(index.generatedAt).toLocaleString('zh-CN') : '尚未生成' }}</span><button class="secondary-button" @click="refreshIndex"><RefreshCw :size="15" /> 重新加载索引</button></div>
         </div>
       </section>
